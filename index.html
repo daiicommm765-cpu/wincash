@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WinCash IQ</title>
+
+<style>
+body {
+  font-family: Arial; 
+  background: linear-gradient(135deg,#0b0f1a,#1a1f2e);
+  color:white; text-align:center;
+  margin:0;
+}
+input, select {
+  padding:12px; margin:6px; width:80%; border-radius:12px; border:none;
+  background:#2a3042; color:white;
+}
+button {
+  padding:12px; margin:6px; border:none; border-radius:12px; font-weight:bold;
+  background: linear-gradient(45deg, gold, orange);
+  cursor:pointer;
+  transition: transform 0.1s;
+}
+button:hover { transform: scale(1.05); }
+.card {
+  background:#1f2536; margin:10px; padding:15px; border-radius:15px;
+  box-shadow: 0 0 15px rgba(0,0,0,0.5);
+}
+#home { display:none; }
+</style>
+</head>
+
+<body>
+
+<!-- تسجيل -->
+<div id="auth">
+<h2>💰 WinCash IQ</h2>
+<input id="username" placeholder="اسم المستخدم"><br>
+<input id="password" type="password" placeholder="كلمة السر"><br>
+<button onclick="register()">إنشاء حساب</button>
+<button onclick="login()">تسجيل دخول</button>
+<p id="msg"></p>
+</div>
+
+<!-- الصفحة الرئيسية -->
+<div id="home">
+<h3>👋 اهلا <span id="user"></span></h3>
+
+<div class="card">
+💰 نقاطك: <span id="points">0</span><br>
+👑 VIP: <span id="vip">0</span>
+</div>
+
+<div class="card">
+<button onclick="play()">🎮 لعبة سريعة</button>
+<button onclick="spin()">🎡 عجلة الحظ</button>
+</div>
+
+<div class="card">
+<button onclick="daily()">🎁 مكافأة يومية</button>
+</div>
+
+<div class="card">
+<button onclick="buyVIP()">👑 شراء VIP</button>
+</div>
+
+<div class="card">
+<h3>📱 شحن رصيد</h3>
+<select id="net">
+<option>Asia</option>
+<option>Zain</option>
+<option>Korek</option>
+</select><br><br>
+<input id="number" placeholder="رقم الهاتف"><br>
+<input id="amount" placeholder="المبلغ"><br>
+<button onclick="charge()">إرسال الطلب</button>
+</div>
+
+<div class="card">
+<button onclick="logout()">🚪 تسجيل خروج</button>
+</div>
+</div>
+
+<script>
+// تحميل البيانات عند بداية التطبيق
+if(localStorage.getItem("username")){
+  showHome();
+}
+
+// دوال التسجيل والدخول
+function register(){
+  let u = username.value.trim();
+  let p = password.value.trim();
+  if(!u || !p) return msg.innerText="املأ الحقول";
+  localStorage.setItem("username", u);
+  localStorage.setItem("password", p);
+  localStorage.setItem("points", 0);
+  localStorage.setItem("vip", 0);
+  msg.innerText="تم إنشاء الحساب";
+}
+
+function login(){
+  if(username.value == localStorage.getItem("username") &&
+     password.value == localStorage.getItem("password")){
+       showHome();
+     } else { msg.innerText="خطأ"; }
+}
+
+function showHome(){
+  auth.style.display="none";
+  home.style.display="block";
+  user.innerText = localStorage.getItem("username");
+  update();
+}
+
+// تحديث النقاط وVIP
+function update(){
+  points.innerText = localStorage.getItem("points");
+  vip.innerText = localStorage.getItem("vip");
+}
+
+// دالة زيادة النقاط تدريجيًا
+function animatePoints(oldPoints, newPoints){
+  let current = oldPoints;
+  let step = Math.ceil((newPoints-oldPoints)/20);
+  let interval = setInterval(()=>{
+    current += step;
+    if(current>=newPoints) { current=newPoints; clearInterval(interval); }
+    points.innerText = current;
+  },30);
+}
+
+// الألعاب
+function play(){
+  let p = +localStorage.getItem("points");
+  let win = Math.floor(Math.random()*10)+1;
+  localStorage.setItem("points", p+win);
+  animatePoints(p, p+win);
+  alert("🎮 ربحت "+win+" نقطة!");
+}
+
+function spin(){
+  let p = +localStorage.getItem("points");
+  let win = Math.floor(Math.random()*50)+10;
+  localStorage.setItem("points", p+win);
+  animatePoints(p, p+win);
+  alert("🎡 ربحت "+win+" نقطة!");
+}
+
+function daily(){
+  let last = localStorage.getItem("daily");
+  let today = new Date().toDateString();
+  if(last==today){ alert("استلمت اليوم"); return; }
+  let p = +localStorage.getItem("points");
+  localStorage.setItem("points", p+20);
+  localStorage.setItem("daily", today);
+  animatePoints(p, p+20);
+  alert("🎁 +20 نقطة");
+}
+
+function buyVIP(){
+  let p = +localStorage.getItem("points");
+  let vipLevel = +localStorage.getItem("vip");
+  if(p<100){ alert("نقاطك قليلة"); return; }
+  vipLevel++;
+  p-=100;
+  localStorage.setItem("vip", vipLevel);
+  localStorage.setItem("points", p);
+  update();
+  alert("🎉 أصبحت VIP "+vipLevel);
+}
+
+function charge(){
+  let netw = net.value;
+  let num = number.value;
+  let amt = amount.value;
+  if(!num || !amt){ alert("املأ المعلومات"); return; }
+  alert("تم إرسال طلب شحن\n"+netw+" - "+num+" - "+amt);
+}
+
+function logout(){
+  location.reload();
+}
+</script>
+</body>
+</html>
